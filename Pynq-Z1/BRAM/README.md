@@ -12,7 +12,7 @@ This project demonstrates AXI-based Block RAM (BRAM) data transfer between the Z
 - Zynq7 Processing System (`processing_system7_0`): Provides the 50 MHz PL fabric clock (`FCLK_CLK0`), reset (`FCLK_RESET0_N`), and Master AXI GP0 interface (M_AXI_GP0).
 - AXI SmartConnect (`axi_smc`): Bridges the Zynq PS AXI master interface to the AXI BRAM Controller.
 - AXI BRAM Controller (`axi_bram_ctrl_0`) & Block Memory Generator (`blk_mem_gen_0`): Maps PL Block RAM into the PS memory address space for direct read/write transfers.
-- Hardware Heartbeat (`c_counter_binary_0` + `xlslice_0`): A 32-bit binary counter driven by FCLK_CLK0, slicing the upper 4 bits ([31:28]) to blink led[3:0] as a visual hardware heartbeat.
+- Hardware Heartbeat (`c_counter_binary_0` + `xlslice_0`): A 32-bit binary counter driven by FCLK_CLK0, slicing the upper 4 bits ([28:24]) to blink led[3:0] as a visual hardware heartbeat.
 ### Interface View of PS and BRAM
 ![BRAM](BRAM_InterfaceView.jpg)
 
