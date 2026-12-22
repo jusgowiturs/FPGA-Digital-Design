@@ -1,24 +1,34 @@
 module PC #(
-	parameter int ADDR_WIDTH = 32
+    parameter ADDR_WIDTH = 32
 ) (
-	input  logic             clk,
-	input  logic             reset_n,
-	input  logic             branch,
-	//input  logic [ADDR_WIDTH-1:0] branch_offset,
-	input  logic signed [5:0]       branch_offset,
-	output logic [ADDR_WIDTH-1:0] address
+    input  wire                   clk,
+    input  wire                   reset_n,
+    input  wire                   en,
+    input  wire                   halt,     
+    input  wire                   branch,
+    input  wire signed [5:0]      branch_offset,
+    output reg  [ADDR_WIDTH-1:0]  address
 );
 
-	always @(posedge clk or negedge reset_n) begin
-		if (reset_n==1'b0)
-			address <= '0;
-		else if (branch)
-			//address <= address + branch_offset;
-			// sign-extend the 6-bit offset to ADDR_WIDTH bits, then shift left by 2
-			address <= address +
-               ({{(ADDR_WIDTH-6){branch_offset[5]}}, branch_offset} << 2);
-		else
-			address <= address + ADDR_WIDTH'(4);
-	end
-
+    // Sign-extend 6-bit branch_offset to ADDR_WIDTH and shift left by 2
+    wire [ADDR_WIDTH-1:0] offset_ext = {{(ADDR_WIDTH-6){branch_offset[5]}}, branch_offset} << 2;
+    wire [ADDR_WIDTH-1:0] next_address;
+    always @(posedge clk or negedge reset_n) begin
+        if (reset_n == 1'b0) begin
+            address <= 32'h00000000; // The First Instruction lies at 0x40000000 (32 bit Wide)
+        end else if (en && !halt) begin
+            
+                address<=next_address;
+            
+        end
+        
+//            if (branch)
+//                address <= address + offset_ext;
+//            else
+//                address <= address + 32'd4;
+//        end
+//    end
+end
+    assign next_address = branch?(address+offset_ext):address + 32'd4;
+    
 endmodule
