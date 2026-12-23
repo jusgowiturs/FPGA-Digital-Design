@@ -137,6 +137,7 @@ xilinx.com:ip:smartconnect:1.0\
 xilinx.com:ip:processing_system7:5.5\
 xilinx.com:ip:proc_sys_reset:5.0\
 xilinx.com:ip:system_ila:1.1\
+xilinx.com:ip:util_vector_logic:2.0\
 xilinx.com:ip:xlconstant:1.1\
 xilinx.com:ip:xlslice:1.0\
 "
@@ -347,7 +348,43 @@ proc create_root_design { parentCell } {
   
   # Create instance: processing_system7_0, and set properties
   set processing_system7_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:processing_system7:5.5 processing_system7_0 ]
-  set_property CONFIG.PCW_FPGA_FCLK0_ENABLE {1} $processing_system7_0
+  set_property -dict [list \
+    CONFIG.PCW_ACT_APU_PERIPHERAL_FREQMHZ {666.666687} \
+    CONFIG.PCW_ACT_CAN_PERIPHERAL_FREQMHZ {10.000000} \
+    CONFIG.PCW_ACT_DCI_PERIPHERAL_FREQMHZ {10.158730} \
+    CONFIG.PCW_ACT_ENET0_PERIPHERAL_FREQMHZ {10.000000} \
+    CONFIG.PCW_ACT_ENET1_PERIPHERAL_FREQMHZ {10.000000} \
+    CONFIG.PCW_ACT_FPGA0_PERIPHERAL_FREQMHZ {100.000000} \
+    CONFIG.PCW_ACT_FPGA1_PERIPHERAL_FREQMHZ {10.000000} \
+    CONFIG.PCW_ACT_FPGA2_PERIPHERAL_FREQMHZ {10.000000} \
+    CONFIG.PCW_ACT_FPGA3_PERIPHERAL_FREQMHZ {10.000000} \
+    CONFIG.PCW_ACT_PCAP_PERIPHERAL_FREQMHZ {200.000000} \
+    CONFIG.PCW_ACT_QSPI_PERIPHERAL_FREQMHZ {10.000000} \
+    CONFIG.PCW_ACT_SDIO_PERIPHERAL_FREQMHZ {10.000000} \
+    CONFIG.PCW_ACT_SMC_PERIPHERAL_FREQMHZ {10.000000} \
+    CONFIG.PCW_ACT_SPI_PERIPHERAL_FREQMHZ {10.000000} \
+    CONFIG.PCW_ACT_TPIU_PERIPHERAL_FREQMHZ {200.000000} \
+    CONFIG.PCW_ACT_TTC0_CLK0_PERIPHERAL_FREQMHZ {111.111115} \
+    CONFIG.PCW_ACT_TTC0_CLK1_PERIPHERAL_FREQMHZ {111.111115} \
+    CONFIG.PCW_ACT_TTC0_CLK2_PERIPHERAL_FREQMHZ {111.111115} \
+    CONFIG.PCW_ACT_TTC1_CLK0_PERIPHERAL_FREQMHZ {111.111115} \
+    CONFIG.PCW_ACT_TTC1_CLK1_PERIPHERAL_FREQMHZ {111.111115} \
+    CONFIG.PCW_ACT_TTC1_CLK2_PERIPHERAL_FREQMHZ {111.111115} \
+    CONFIG.PCW_ACT_UART_PERIPHERAL_FREQMHZ {10.000000} \
+    CONFIG.PCW_ACT_WDT_PERIPHERAL_FREQMHZ {111.111115} \
+    CONFIG.PCW_CLK0_FREQ {100000000} \
+    CONFIG.PCW_CLK1_FREQ {10000000} \
+    CONFIG.PCW_CLK2_FREQ {10000000} \
+    CONFIG.PCW_CLK3_FREQ {10000000} \
+    CONFIG.PCW_DDR_RAM_HIGHADDR {0x1FFFFFFF} \
+    CONFIG.PCW_EN_CLK1_PORT {1} \
+    CONFIG.PCW_FCLK_CLK1_BUF {TRUE} \
+    CONFIG.PCW_FPGA0_PERIPHERAL_FREQMHZ {100} \
+    CONFIG.PCW_FPGA1_PERIPHERAL_FREQMHZ {10} \
+    CONFIG.PCW_FPGA_FCLK0_ENABLE {1} \
+    CONFIG.PCW_FPGA_FCLK1_ENABLE {1} \
+    CONFIG.PCW_UIPARAM_ACT_DDR_FREQ_MHZ {533.333374} \
+  ] $processing_system7_0
 
 
   # Create instance: rst_ps7_0_50M, and set properties
@@ -359,6 +396,19 @@ proc create_root_design { parentCell } {
     CONFIG.C_MON_TYPE {MIX} \
     CONFIG.C_NUM_OF_PROBES {7} \
   ] $system_ila_0
+
+
+  # Create instance: system_ila_1, and set properties
+  set system_ila_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:system_ila:1.1 system_ila_1 ]
+  set_property -dict [list \
+    CONFIG.C_MON_TYPE {NATIVE} \
+    CONFIG.C_NUM_OF_PROBES {4} \
+  ] $system_ila_1
+
+
+  # Create instance: util_vector_logic_0, and set properties
+  set util_vector_logic_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_vector_logic:2.0 util_vector_logic_0 ]
+  set_property CONFIG.C_SIZE {1} $util_vector_logic_0
 
 
   # Create instance: xlconstant_0, and set properties
@@ -413,17 +463,17 @@ connect_bd_intf_net -intf_net [get_bd_intf_nets axi_smc_M01_AXI] [get_bd_intf_pi
   connect_bd_intf_net -intf_net processing_system7_0_M_AXI_GP0 [get_bd_intf_pins axi_smc/S00_AXI] [get_bd_intf_pins processing_system7_0/M_AXI_GP0]
 
   # Create port connections
-  connect_bd_net -net Invertor_0_IN1Bar [get_bd_pins Invertor_0/IN1Bar] [get_bd_pins axi_bram_ctrl_0_bram/clkb]
+  connect_bd_net -net Invertor_0_IN1Bar [get_bd_pins Invertor_0/IN1Bar] [get_bd_pins axi_bram_ctrl_0_bram/clkb] [get_bd_pins system_ila_1/probe0]
   connect_bd_net -net MUX_0_Arg2 [get_bd_pins MUX_0/Arg2] [get_bd_pins alu_0/b]
-  connect_bd_net -net PC_0_address [get_bd_pins PC_0/address] [get_bd_pins axi_bram_ctrl_0_bram/addrb] [get_bd_pins system_ila_0/probe0]
+  connect_bd_net -net PC_0_address [get_bd_pins PC_0/address] [get_bd_pins axi_bram_ctrl_0_bram/addrb] [get_bd_pins system_ila_0/probe0] [get_bd_pins system_ila_1/probe2]
   connect_bd_net -net RegisterFile_0_dbg_data [get_bd_pins RegisterFile_0/dbg_data] [get_bd_pins axi_gpio_0/gpio2_io_i] [get_bd_pins system_ila_0/probe6]
   connect_bd_net -net RegisterFile_0_rs1_data [get_bd_pins RegisterFile_0/rs1_data] [get_bd_pins alu_0/a]
   connect_bd_net -net RegisterFile_0_rs2_data [get_bd_pins MUX_0/I_0] [get_bd_pins RegisterFile_0/rs2_data]
   connect_bd_net -net Sign_Extender_0_extended_Arg2 [get_bd_pins MUX_0/I_1] [get_bd_pins Sign_Extender_0/extended_Arg2]
   connect_bd_net -net alu_0_branch_taken [get_bd_pins PC_0/branch] [get_bd_pins alu_0/branch_taken]
   connect_bd_net -net alu_0_result [get_bd_pins RegisterFile_0/write_data] [get_bd_pins alu_0/result]
-  connect_bd_net -net axi_bram_ctrl_0_bram_doutb [get_bd_pins axi_bram_ctrl_0_bram/doutb] [get_bd_pins instr_decoder_0/instruction] [get_bd_pins system_ila_0/probe1]
-  connect_bd_net -net axi_bram_ctrl_0_bram_rstb_busy [get_bd_pins axi_bram_ctrl_0_bram/rstb_busy] [get_bd_pins instr_decoder_0/rstb_busy]
+  connect_bd_net -net axi_bram_ctrl_0_bram_doutb [get_bd_pins axi_bram_ctrl_0_bram/doutb] [get_bd_pins instr_decoder_0/instruction] [get_bd_pins system_ila_0/probe1] [get_bd_pins system_ila_1/probe3]
+  connect_bd_net -net axi_bram_ctrl_0_bram_rstb_busy [get_bd_pins axi_bram_ctrl_0_bram/rstb_busy] [get_bd_pins instr_decoder_0/rstb_busy] [get_bd_pins system_ila_1/probe1]
   connect_bd_net -net axi_gpio_0_gpio_io_o [get_bd_pins axi_gpio_0/gpio_io_o] [get_bd_pins xlslice_0/Din] [get_bd_pins xlslice_1/Din] [get_bd_pins xlslice_2/Din]
   connect_bd_net -net instr_decoder_0_B [get_bd_pins alu_0/Branch] [get_bd_pins instr_decoder_0/B]
   connect_bd_net -net instr_decoder_0_I [get_bd_pins MUX_0/S] [get_bd_pins instr_decoder_0/I]
@@ -431,17 +481,19 @@ connect_bd_intf_net -intf_net [get_bd_intf_nets axi_smc_M01_AXI] [get_bd_intf_pi
   connect_bd_net -net instr_decoder_0_immediate [get_bd_pins PC_0/branch_offset] [get_bd_pins Sign_Extender_0/immediate_input] [get_bd_pins instr_decoder_0/immediate]
   connect_bd_net -net instr_decoder_0_op [get_bd_pins alu_0/op] [get_bd_pins instr_decoder_0/op]
   connect_bd_net -net instr_decoder_0_rd [get_bd_pins RegisterFile_0/rd_addr] [get_bd_pins instr_decoder_0/rd] [get_bd_pins system_ila_0/probe4]
-  connect_bd_net -net instr_decoder_0_reg_write [get_bd_pins RegisterFile_0/write_en] [get_bd_pins instr_decoder_0/reg_write]
+  connect_bd_net -net instr_decoder_0_reg_write [get_bd_pins instr_decoder_0/reg_write] [get_bd_pins util_vector_logic_0/Op1]
   connect_bd_net -net instr_decoder_0_rs1 [get_bd_pins RegisterFile_0/rs1_addr] [get_bd_pins instr_decoder_0/rs1]
   connect_bd_net -net instr_decoder_0_rs2 [get_bd_pins RegisterFile_0/rs2_addr] [get_bd_pins instr_decoder_0/rs2]
-  connect_bd_net -net processing_system7_0_FCLK_CLK0 [get_bd_pins Invertor_0/IN1] [get_bd_pins PC_0/clk] [get_bd_pins RegisterFile_0/clk] [get_bd_pins axi_bram_ctrl_0/s_axi_aclk] [get_bd_pins axi_gpio_0/s_axi_aclk] [get_bd_pins axi_smc/aclk] [get_bd_pins processing_system7_0/FCLK_CLK0] [get_bd_pins processing_system7_0/M_AXI_GP0_ACLK] [get_bd_pins rst_ps7_0_50M/slowest_sync_clk] [get_bd_pins system_ila_0/clk]
+  connect_bd_net -net processing_system7_0_FCLK_CLK0 [get_bd_pins axi_bram_ctrl_0/s_axi_aclk] [get_bd_pins axi_gpio_0/s_axi_aclk] [get_bd_pins axi_smc/aclk] [get_bd_pins processing_system7_0/FCLK_CLK0] [get_bd_pins processing_system7_0/M_AXI_GP0_ACLK] [get_bd_pins rst_ps7_0_50M/slowest_sync_clk] [get_bd_pins system_ila_0/clk] [get_bd_pins system_ila_1/clk]
+  connect_bd_net -net processing_system7_0_FCLK_CLK1 [get_bd_pins Invertor_0/IN1] [get_bd_pins PC_0/clk] [get_bd_pins RegisterFile_0/clk] [get_bd_pins processing_system7_0/FCLK_CLK1]
   connect_bd_net -net processing_system7_0_FCLK_RESET0_N [get_bd_pins processing_system7_0/FCLK_RESET0_N] [get_bd_pins rst_ps7_0_50M/ext_reset_in]
   connect_bd_net -net rst_ps7_0_50M_peripheral_aresetn [get_bd_pins axi_bram_ctrl_0/s_axi_aresetn] [get_bd_pins axi_gpio_0/s_axi_aresetn] [get_bd_pins axi_smc/aresetn] [get_bd_pins rst_ps7_0_50M/peripheral_aresetn] [get_bd_pins system_ila_0/resetn]
+  connect_bd_net -net util_vector_logic_0_Res [get_bd_pins RegisterFile_0/write_en] [get_bd_pins util_vector_logic_0/Res]
   connect_bd_net -net xlconstant_0_dout [get_bd_pins axi_bram_ctrl_0_bram/web] [get_bd_pins xlconstant_0/dout]
   connect_bd_net -net xlconstant_1_dout [get_bd_pins axi_bram_ctrl_0_bram/rstb] [get_bd_pins xlconstant_1/dout]
   connect_bd_net -net xlconstant_2_dout [get_bd_pins axi_bram_ctrl_0_bram/enb] [get_bd_pins xlconstant_2/dout]
   connect_bd_net -net xlslice_0_Dout [get_bd_pins RegisterFile_0/dbg_addr] [get_bd_pins system_ila_0/probe5] [get_bd_pins xlslice_0/Dout]
-  connect_bd_net -net xlslice_1_Dout [get_bd_pins PC_0/en] [get_bd_pins system_ila_0/probe3] [get_bd_pins xlslice_1/Dout]
+  connect_bd_net -net xlslice_1_Dout [get_bd_pins PC_0/en] [get_bd_pins system_ila_0/probe3] [get_bd_pins util_vector_logic_0/Op2] [get_bd_pins xlslice_1/Dout]
   connect_bd_net -net xlslice_2_Dout [get_bd_pins PC_0/reset_n] [get_bd_pins RegisterFile_0/reset_n] [get_bd_pins system_ila_0/probe2] [get_bd_pins xlslice_2/Dout]
 
   # Create address segments
