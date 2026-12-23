@@ -4,7 +4,7 @@
 Download the required board files from:
 Github [Link](https://github.com/xupsh/pynq-supported-board-file/tree/master)
 
-##Step 2: Add Board Repository in Vivado
+## Step 2: Add Board Repository in Vivado
 ```
 Open Vivado
 Go to: Tools → Settings → Board Repository
@@ -28,3 +28,9 @@ Restart Vivado to load the newly added board files.
   - Search and select:
     -   PYNQ-Z1
     -   PYNQ-Z2
+ 
+## Step 5: Export hardwaare handoff and bit file into same filename for overley
+
+```tcl
+source export_overlay.tcl
+```
