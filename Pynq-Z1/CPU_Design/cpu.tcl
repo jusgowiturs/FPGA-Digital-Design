@@ -48,11 +48,23 @@ if { [string first $scripts_vivado_version $current_vivado_version] == -1 } {
 # project, but make sure you do not have an existing project
 # <./myproj/project_1.xpr> in the current working folder.
 
+set proj_name "CPU"
+set proj_dir [file join $script_folder $proj_name]
+
 set list_projs [get_projects -quiet]
 if { $list_projs eq "" } {
-   create_project project_1 myproj -part xc7z020clg400-1
+   create_project $proj_name $proj_dir -part xc7z020clg400-1
 }
-
+# Add all HDL source files from the ./src folder
+set src_dir [file join $script_folder src]
+set hdl_files [glob -nocomplain -directory $src_dir *.v *.sv *.vhd]
+if { $hdl_files ne "" } {
+   add_files -norecurse $hdl_files
+   update_compile_order -fileset sources_1
+} else {
+   common::send_gid_msg -ssname BD::TCL -id 2099 -severity "ERROR" "No HDL source files found in $src_dir"
+   return 1
+}
 
 # CHANGE DESIGN NAME HERE
 variable design_name
@@ -401,7 +413,10 @@ proc create_root_design { parentCell } {
 
   # Create instance: util_vector_logic_1, and set properties
   set util_vector_logic_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_vector_logic:2.0 util_vector_logic_1 ]
-  set_property CONFIG.C_OPERATION {not} $util_vector_logic_1
+  set_property -dict [list \
+    CONFIG.C_OPERATION {not} \
+    CONFIG.C_SIZE {1} \
+  ] $util_vector_logic_1
 
 
   # Create instance: xlconstant_0, and set properties
@@ -508,5 +523,28 @@ connect_bd_intf_net -intf_net [get_bd_intf_nets axi_smc_M01_AXI] [get_bd_intf_pi
 ##################################################################
 
 create_root_design ""
+##################################################################
+# CREATE HDL WRAPPER AND SET AS TOP
+##################################################################
+set bd_file [get_files ${design_name}.bd]
+set wrapper_path [make_wrapper -files $bd_file -top]
+add_files -norecurse $wrapper_path
+set_property top ${design_name}_wrapper [current_fileset]
+update_compile_order -fileset sources_1
 
+##################################################################
+# RUN SYNTHESIS, IMPLEMENTATION, AND GENERATE BITSTREAM
+##################################################################
+launch_runs impl_1 -to_step write_bitstream -jobs 4
+wait_on_run impl_1
 
+# Verify bitstream succeeded before exporting overlay
+if { [get_property PROGRESS [get_runs impl_1]] ne "100%" } {
+   common::send_gid_msg -ssname BD::TCL -id 2098 -severity "ERROR" "Bitstream generation failed. Skipping export_overlay1.tcl."
+   return 1
+}
+
+##################################################################
+# EXPORT PYNQ OVERLAY (.bit and .hwh)
+##################################################################
+source [file join $script_folder export_overlay1.tcl]
