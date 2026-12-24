@@ -368,7 +368,7 @@ Two ILA cores, `hw_ila_1` and `hw_ila_2`, are used to examine CPU execution, BRA
 
 ### 1. CPU Execution and Register Debugging (`hw_ila_1`)
 
-![ILA Waveform 1 - CPU Execution and Register Readback](SampleILA1.jpg)
+![ILA Waveform 1 - CPU Execution and Register Readback](./SampleILA1.jpg)
 
 **Trigger condition:**
 
@@ -408,7 +408,7 @@ Two ILA cores, `hw_ila_1` and `hw_ila_2`, are used to examine CPU execution, BRA
 
 ### 2. BRAM Clock and Instruction Fetch Timing (`hw_ila_2`)
 
-![ILA Waveform 2 - BRAM Clock and Instruction Fetch Timing](SampleILA2.jpg)
+![ILA Waveform 2 - BRAM Clock and Instruction Fetch Timing](./SampleILA2.jpg)
 
 **Trigger condition:**
 
