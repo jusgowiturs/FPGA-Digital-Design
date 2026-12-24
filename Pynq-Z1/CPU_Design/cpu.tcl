@@ -40,7 +40,7 @@ if { [string first $scripts_vivado_version $current_vivado_version] == -1 } {
 
 # The design that will be created by this Tcl script contains the following 
 # module references:
-# Invertor, MUX, PC, RegisterFile, Sign_Extender, alu, instr_decoder
+# MUX, PC, RegisterFile, Sign_Extender, alu, instr_decoder
 
 # Please add the sources of those modules before sourcing this Tcl script.
 
@@ -165,7 +165,6 @@ xilinx.com:ip:xlslice:1.0\
 set bCheckModules 1
 if { $bCheckModules == 1 } {
    set list_check_mods "\ 
-Invertor\
 MUX\
 PC\
 RegisterFile\
@@ -241,17 +240,6 @@ proc create_root_design { parentCell } {
 
   # Create ports
 
-  # Create instance: Invertor_0, and set properties
-  set block_name Invertor
-  set block_cell_name Invertor_0
-  if { [catch {set Invertor_0 [create_bd_cell -type module -reference $block_name $block_cell_name] } errmsg] } {
-     catch {common::send_gid_msg -ssname BD::TCL -id 2095 -severity "ERROR" "Unable to add referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-     return 1
-   } elseif { $Invertor_0 eq "" } {
-     catch {common::send_gid_msg -ssname BD::TCL -id 2096 -severity "ERROR" "Unable to referenced block <$block_name>. Please add the files for ${block_name}'s definition into the project."}
-     return 1
-   }
-  
   # Create instance: MUX_0, and set properties
   set block_name MUX
   set block_cell_name MUX_0
@@ -411,6 +399,11 @@ proc create_root_design { parentCell } {
   set_property CONFIG.C_SIZE {1} $util_vector_logic_0
 
 
+  # Create instance: util_vector_logic_1, and set properties
+  set util_vector_logic_1 [ create_bd_cell -type ip -vlnv xilinx.com:ip:util_vector_logic:2.0 util_vector_logic_1 ]
+  set_property CONFIG.C_OPERATION {not} $util_vector_logic_1
+
+
   # Create instance: xlconstant_0, and set properties
   set xlconstant_0 [ create_bd_cell -type ip -vlnv xilinx.com:ip:xlconstant:1.1 xlconstant_0 ]
   set_property -dict [list \
@@ -463,7 +456,7 @@ connect_bd_intf_net -intf_net [get_bd_intf_nets axi_smc_M01_AXI] [get_bd_intf_pi
   connect_bd_intf_net -intf_net processing_system7_0_M_AXI_GP0 [get_bd_intf_pins axi_smc/S00_AXI] [get_bd_intf_pins processing_system7_0/M_AXI_GP0]
 
   # Create port connections
-  connect_bd_net -net Invertor_0_IN1Bar [get_bd_pins Invertor_0/IN1Bar] [get_bd_pins axi_bram_ctrl_0_bram/clkb] [get_bd_pins system_ila_1/probe0]
+  connect_bd_net -net Invertor_0_IN1Bar [get_bd_pins axi_bram_ctrl_0_bram/clkb] [get_bd_pins system_ila_1/probe0] [get_bd_pins util_vector_logic_1/Res]
   connect_bd_net -net MUX_0_Arg2 [get_bd_pins MUX_0/Arg2] [get_bd_pins alu_0/b]
   connect_bd_net -net PC_0_address [get_bd_pins PC_0/address] [get_bd_pins axi_bram_ctrl_0_bram/addrb] [get_bd_pins system_ila_0/probe0] [get_bd_pins system_ila_1/probe2]
   connect_bd_net -net RegisterFile_0_dbg_data [get_bd_pins RegisterFile_0/dbg_data] [get_bd_pins axi_gpio_0/gpio2_io_i] [get_bd_pins system_ila_0/probe6]
@@ -485,7 +478,7 @@ connect_bd_intf_net -intf_net [get_bd_intf_nets axi_smc_M01_AXI] [get_bd_intf_pi
   connect_bd_net -net instr_decoder_0_rs1 [get_bd_pins RegisterFile_0/rs1_addr] [get_bd_pins instr_decoder_0/rs1]
   connect_bd_net -net instr_decoder_0_rs2 [get_bd_pins RegisterFile_0/rs2_addr] [get_bd_pins instr_decoder_0/rs2]
   connect_bd_net -net processing_system7_0_FCLK_CLK0 [get_bd_pins axi_bram_ctrl_0/s_axi_aclk] [get_bd_pins axi_gpio_0/s_axi_aclk] [get_bd_pins axi_smc/aclk] [get_bd_pins processing_system7_0/FCLK_CLK0] [get_bd_pins processing_system7_0/M_AXI_GP0_ACLK] [get_bd_pins rst_ps7_0_50M/slowest_sync_clk] [get_bd_pins system_ila_0/clk] [get_bd_pins system_ila_1/clk]
-  connect_bd_net -net processing_system7_0_FCLK_CLK1 [get_bd_pins Invertor_0/IN1] [get_bd_pins PC_0/clk] [get_bd_pins RegisterFile_0/clk] [get_bd_pins processing_system7_0/FCLK_CLK1]
+  connect_bd_net -net processing_system7_0_FCLK_CLK1 [get_bd_pins PC_0/clk] [get_bd_pins RegisterFile_0/clk] [get_bd_pins processing_system7_0/FCLK_CLK1] [get_bd_pins util_vector_logic_1/Op1]
   connect_bd_net -net processing_system7_0_FCLK_RESET0_N [get_bd_pins processing_system7_0/FCLK_RESET0_N] [get_bd_pins rst_ps7_0_50M/ext_reset_in]
   connect_bd_net -net rst_ps7_0_50M_peripheral_aresetn [get_bd_pins axi_bram_ctrl_0/s_axi_aresetn] [get_bd_pins axi_gpio_0/s_axi_aresetn] [get_bd_pins axi_smc/aresetn] [get_bd_pins rst_ps7_0_50M/peripheral_aresetn] [get_bd_pins system_ila_0/resetn]
   connect_bd_net -net util_vector_logic_0_Res [get_bd_pins RegisterFile_0/write_en] [get_bd_pins util_vector_logic_0/Res]
